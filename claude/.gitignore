@@ -2,6 +2,7 @@
 !/.gitignore
 !/skills/
 !/ita-mcp-headers.sh
+!/*.sample
 /skills/prv-*/
 /skills/private-*/
 /skills/work-*/
