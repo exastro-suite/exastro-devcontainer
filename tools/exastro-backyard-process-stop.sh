@@ -38,133 +38,37 @@ if [ -z "${COMPOSE_PROJECT_NAME}" ]; then
     COMPOSE_PROJECT_NAME=docker-compose
 fi
 
+ITA_BY_CONTAINERS=(
+    "ita-by-ansible-execute:${EXECUTE_INTERVAL_ANSIBLE_EXECUTE:-${EXECUTE_INTERVAL:-3}} "
+    "ita-by-ansible-legacy-role-vars-listup:${EXECUTE_INTERVAL_ANSIBLE_LEGACY_ROLE_VARS_LISTUP:-${EXECUTE_INTERVAL:-10}}"
+    "ita-by-ansible-legacy-vars-listup:${EXECUTE_INTERVAL_ANSIBLE_LEGACY_VARS_LISTUP:-${EXECUTE_INTERVAL:-10}}"
+    "ita-by-ansible-pioneer-vars-listup:${EXECUTE_INTERVAL_ANSIBLE_PIONEER_VARS_LISTUP:-${EXECUTE_INTERVAL:-10}}"
+    "ita-by-ansible-towermaster-sync:${EXECUTE_INTERVAL_ANSIBLE_TOWERMASTER_SYNC:-${EXECUTE_INTERVAL:-30}}"
+    "ita-by-cicd-for-iac:${EXECUTE_INTERVAL_CICD_FOR_IAC:-${EXECUTE_INTERVAL:-30}}"
+    "ita-by-collector:${EXECUTE_INTERVAL_COLLECTOR:-${EXECUTE_INTERVAL:-10}}"
+    "ita-by-conductor-regularly:${EXECUTE_INTERVAL_CONDUCTOR_REGULARLY:-${EXECUTE_INTERVAL:-10}}"
+    "ita-by-conductor-synchronize:${EXECUTE_INTERVAL_CONDUCTOR_SYNCHRONIZE:-${EXECUTE_INTERVAL:-5}}"
+    "ita-by-excel-export-import:${EXECUTE_INTERVAL_EXCEL_EXPORT_IMPORT:-${EXECUTE_INTERVAL:-10}}"
+    "ita-by-hostgroup-split:${EXECUTE_INTERVAL_HOSTGROUP_SPLIT:-${EXECUTE_INTERVAL:-10}}"
+    "ita-by-menu-create:${EXECUTE_INTERVAL_MENU_CREATE:-${EXECUTE_INTERVAL:-10}}"
+    "ita-by-menu-export-import:${EXECUTE_INTERVAL_MENU_EXPORT_IMPORT:-${EXECUTE_INTERVAL:-10}}"
+    "ita-by-oase-conclusion:${EXECUTE_INTERVAL_OASE_CONCLUSION:-${EXECUTE_INTERVAL:-10}}"
+    "ita-by-terraform-cli-execute:${EXECUTE_INTERVAL_TERRAFORM_CLI_EXECUTE:-${EXECUTE_INTERVAL:-10}}"
+    "ita-by-terraform-cli-vars-listup:${EXECUTE_INTERVAL_TERRAFORM_CLI_VARS_LISTUP:-${EXECUTE_INTERVAL:-10}}"
+    "ita-by-terraform-cloud-ep-execute:${EXECUTE_INTERVAL_TERRAFORM_CLOUD_EP_EXECUTE:-${EXECUTE_INTERVAL:-10}}"
+    "ita-by-terraform-cloud-ep-vars-listup:${EXECUTE_INTERVAL_TERRAFORM_CLOUD_EP_VARS_LISTUP:-${EXECUTE_INTERVAL:-10}}"
+)
 
-#
-# 各backyardコンテナのentrypoint.shとその子プロセスをkillする
-#
+for CONTAINER in "${ITA_BY_CONTAINERS[@]}"; do
+    IFS=":" read CONTENER_NAME CONTENER_EXECUTE_INTERVAL <<< "${CONTAINER}"
+    COMPOSE_CONTENER_NAME="${COMPOSE_PROJECT_NAME}-${CONTENER_NAME}-1"
 
-echo "** ita-by-ansible-execute 停止"
-sudo ${DOCKER_COMMAND} exec -it \
-   ${COMPOSE_PROJECT_NAME}-ita-by-ansible-execute-1 \
-    bash -c 'pid=$(ps -ef | awk "/\/[e]xastro\/backyard\/entrypoint\.sh/{print \$2}"); [ -n "$pid" ] && kill $(pgrep -P "$pid") "$pid"'
+    echo "${CONTENER_NAME} : Stop the process."
 
-sleep 1
+    sudo ${DOCKER_COMMAND} exec -i \
+    ${COMPOSE_CONTENER_NAME} \
+        bash -c 'pid=$(ps -ef | awk "/\/[e]xastro\/backyard\/entrypoint\.sh/{print \$2}"); [ -n "$pid" ] && kill $(pgrep -P "$pid") "$pid"'
 
-echo "** ita-by-ansible-legacy-role-vars-listup 停止"
-sudo ${DOCKER_COMMAND} exec -it \
-    ${COMPOSE_PROJECT_NAME}-ita-by-ansible-legacy-role-vars-listup-1 \
-    bash -c 'pid=$(ps -ef | awk "/\/[e]xastro\/backyard\/entrypoint\.sh/{print \$2}"); [ -n "$pid" ] && kill $(pgrep -P "$pid") "$pid"'
+    sleep 1
 
-sleep 1
-
-echo "** ita-by-ansible-legacy-vars-listup 停止"
-sudo ${DOCKER_COMMAND} exec -it \
-    ${COMPOSE_PROJECT_NAME}-ita-by-ansible-legacy-vars-listup-1 \
-    bash -c 'pid=$(ps -ef | awk "/\/[e]xastro\/backyard\/entrypoint\.sh/{print \$2}"); [ -n "$pid" ] && kill $(pgrep -P "$pid") "$pid"'
-
-sleep 1
-
-echo "** ita-by-ansible-pioneer-vars-listup 停止"
-sudo ${DOCKER_COMMAND} exec -it \
-    ${COMPOSE_PROJECT_NAME}-ita-by-ansible-pioneer-vars-listup-1 \
-    bash -c 'pid=$(ps -ef | awk "/\/[e]xastro\/backyard\/entrypoint\.sh/{print \$2}"); [ -n "$pid" ] && kill $(pgrep -P "$pid") "$pid"'
-
-sleep 1
-
-echo "** ita-by-ansible-towermaster-sync 停止"
-sudo ${DOCKER_COMMAND} exec -it \
-    ${COMPOSE_PROJECT_NAME}-ita-by-ansible-towermaster-sync-1 \
-    bash -c 'pid=$(ps -ef | awk "/\/[e]xastro\/backyard\/entrypoint\.sh/{print \$2}"); [ -n "$pid" ] && kill $(pgrep -P "$pid") "$pid"'
-
-sleep 1
-
-echo "** ita-by-cicd-for-iac 停止"
-sudo ${DOCKER_COMMAND} exec -it \
-    ${COMPOSE_PROJECT_NAME}-ita-by-cicd-for-iac-1 \
-    bash -c 'pid=$(ps -ef | awk "/\/[e]xastro\/backyard\/entrypoint\.sh/{print \$2}"); [ -n "$pid" ] && kill $(pgrep -P "$pid") "$pid"'
-
-sleep 1
-
-echo "** ita-by-collector 停止"
-sudo ${DOCKER_COMMAND} exec -it \
-    ${COMPOSE_PROJECT_NAME}-ita-by-collector-1 \
-    bash -c 'pid=$(ps -ef | awk "/\/[e]xastro\/backyard\/entrypoint\.sh/{print \$2}"); [ -n "$pid" ] && kill $(pgrep -P "$pid") "$pid"'
-
-sleep 1
-
-echo "** ita-by-conductor-regularly 停止"
-sudo ${DOCKER_COMMAND} exec -it \
-    ${COMPOSE_PROJECT_NAME}-ita-by-conductor-regularly-1 \
-    bash -c 'pid=$(ps -ef | awk "/\/[e]xastro\/backyard\/entrypoint\.sh/{print \$2}"); [ -n "$pid" ] && kill $(pgrep -P "$pid") "$pid"'
-
-sleep 1
-
-echo "** ita-by-conductor-synchronize 停止"
-sudo ${DOCKER_COMMAND} exec -it \
-    ${COMPOSE_PROJECT_NAME}-ita-by-conductor-synchronize-1 \
-    bash -c 'pid=$(ps -ef | awk "/\/[e]xastro\/backyard\/entrypoint\.sh/{print \$2}"); [ -n "$pid" ] && kill $(pgrep -P "$pid") "$pid"'
-
-sleep 1
-
-echo "** ita-by-excel-export-import 停止"
-sudo ${DOCKER_COMMAND} exec -it \
-    ${COMPOSE_PROJECT_NAME}-ita-by-excel-export-import-1 \
-    bash -c 'pid=$(ps -ef | awk "/\/[e]xastro\/backyard\/entrypoint\.sh/{print \$2}"); [ -n "$pid" ] && kill $(pgrep -P "$pid") "$pid"'
-
-sleep 1
-
-echo "** ita-by-hostgroup-split 停止"
-sudo ${DOCKER_COMMAND} exec -it \
-    ${COMPOSE_PROJECT_NAME}-ita-by-hostgroup-split-1 \
-    bash -c 'pid=$(ps -ef | awk "/\/[e]xastro\/backyard\/entrypoint\.sh/{print \$2}"); [ -n "$pid" ] && kill $(pgrep -P "$pid") "$pid"'
-
-sleep 1
-
-echo "** ita-by-menu-create 停止"
-sudo ${DOCKER_COMMAND} exec -it \
-    ${COMPOSE_PROJECT_NAME}-ita-by-menu-create-1 \
-    bash -c 'pid=$(ps -ef | awk "/\/[e]xastro\/backyard\/entrypoint\.sh/{print \$2}"); [ -n "$pid" ] && kill $(pgrep -P "$pid") "$pid"'
-
-sleep 1
-
-echo "** ita-by-menu-export-import 停止"
-sudo ${DOCKER_COMMAND} exec -it \
-    ${COMPOSE_PROJECT_NAME}-ita-by-menu-export-import-1 \
-    bash -c 'pid=$(ps -ef | awk "/\/[e]xastro\/backyard\/entrypoint\.sh/{print \$2}"); [ -n "$pid" ] && kill $(pgrep -P "$pid") "$pid"'
-
-sleep 1
-
-echo "** ita-by-oase-conclusion 停止"
-sudo ${DOCKER_COMMAND} exec -it \
-    ${COMPOSE_PROJECT_NAME}-ita-by-oase-conclusion-1 \
-    bash -c 'pid=$(ps -ef | awk "/\/[e]xastro\/backyard\/entrypoint\.sh/{print \$2}"); [ -n "$pid" ] && kill $(pgrep -P "$pid") "$pid"'
-
-sleep 1
-
-echo "** ita-by-terraform-cli-execute 停止"
-sudo ${DOCKER_COMMAND} exec -it \
-    ${COMPOSE_PROJECT_NAME}-ita-by-terraform-cli-execute-1 \
-    bash -c 'pid=$(ps -ef | awk "/\/[e]xastro\/backyard\/entrypoint\.sh/{print \$2}"); [ -n "$pid" ] && kill $(pgrep -P "$pid") "$pid"'
-
-sleep 1
-
-echo "** ita-by-terraform-cli-vars-listup 停止"
-sudo ${DOCKER_COMMAND} exec -it \
-    ${COMPOSE_PROJECT_NAME}-ita-by-terraform-cli-vars-listup-1 \
-    bash -c 'pid=$(ps -ef | awk "/\/[e]xastro\/backyard\/entrypoint\.sh/{print \$2}"); [ -n "$pid" ] && kill $(pgrep -P "$pid") "$pid"'
-
-sleep 1
-
-echo "** ita-by-terraform-cloud-ep-execute 停止"
-sudo ${DOCKER_COMMAND} exec -it \
-    ${COMPOSE_PROJECT_NAME}-ita-by-terraform-cloud-ep-execute-1 \
-    bash -c 'pid=$(ps -ef | awk "/\/[e]xastro\/backyard\/entrypoint\.sh/{print \$2}"); [ -n "$pid" ] && kill $(pgrep -P "$pid") "$pid"'
-
-sleep 1
-
-echo "** ita-by-terraform-cloud-ep-vars-listup 停止"
-sudo ${DOCKER_COMMAND} exec -it \
-    ${COMPOSE_PROJECT_NAME}-ita-by-terraform-cloud-ep-vars-listup-1 \
-    bash -c 'pid=$(ps -ef | awk "/\/[e]xastro\/backyard\/entrypoint\.sh/{print \$2}"); [ -n "$pid" ] && kill $(pgrep -P "$pid") "$pid"'
-
-sleep 1
+done
