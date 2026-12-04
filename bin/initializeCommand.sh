@@ -76,7 +76,13 @@ set_env_value DEVCONTAINER_RUNTIME_SOCK_DST "$CONTAINER_RUNTIME_SOCK_DST"
 set_env_value AG_ANSIBLE_HOST_STORAGEPATH "${REPO_ROOT_DIR}/.volumes/storage"
 ENV_FILE="${REPO_ROOT_DIR}/docker-compose/.env"
 
-# mcp.jsonは任意設定に変更(mcp.json.sample)
+# mcp.jsonは任意設定に変更(mcp.json.sample) bindするのでファイルだけ用意する
+# sourceが無いままbindするとdockerが空ディレクトリを作ってしまうため、
+# 誤って作られた空ディレクトリは削除してからファイルをtouchする
+if [ -d "${REPO_ROOT_DIR}/claude/mcp.json" ]; then
+    sudo rmdir "${REPO_ROOT_DIR}/claude/mcp.json" 2>/dev/null
+fi
+touch "${REPO_ROOT_DIR}/claude/mcp.json"
 
 which aws && {
     echo "** Check AWS session **"
