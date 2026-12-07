@@ -92,4 +92,18 @@ which aws && {
 
 "${REPO_ROOT_DIR}/vscode/build.sh"
 
+# Volume Checking
+echo "** Volume Checking"
+DOCKER_VOLUME_PATH=$(docker volume inspect $(docker volume ls -f name=vol-ita-storage -q) | jq -r '.[0].Options.device' | sed 's|/$||')
+HOST_STORAGEPATH=$(grep -E '^HOST_STORAGEPATH=' "$ENV_FILE" 2>/dev/null | sed -e 's|^HOST_STORAGEPATH=||' -e 's|/$||' )
+
+echo "DOCKER_VOLUME_PATH: ${DOCKER_VOLUME_PATH}"
+echo "HOST_STORAGEPATH  : ${HOST_STORAGEPATH}"
+if [ -n "${DOCKER_VOLUME_PATH}" -a -n "${HOST_STORAGEPATH}" -a "${DOCKER_VOLUME_PATH}" != "${HOST_STORAGEPATH}" ]; then
+    echo
+    echo '** WARNING **: The `docker volume path` and `HOST_STORAGEPATH` settings differ. This may cause issues during Ansible execution.'
+fi
+
+echo
+
 echo "FINISH $(basename "$0")"
