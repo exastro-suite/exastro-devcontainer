@@ -3,6 +3,7 @@
 !/skills/
 !/ita-mcp-headers.sh
 !/*.sample
+!/CLAUDE.md
 /skills/prv-*/
 /skills/private-*/
 /skills/work-*/
