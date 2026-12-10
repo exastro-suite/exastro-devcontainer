@@ -76,22 +76,13 @@ set_env_value DEVCONTAINER_RUNTIME_SOCK_DST "$CONTAINER_RUNTIME_SOCK_DST"
 set_env_value AG_ANSIBLE_HOST_STORAGEPATH "${REPO_ROOT_DIR}/.volumes/storage"
 ENV_FILE="${REPO_ROOT_DIR}/docker-compose/.env"
 
-# Exastro MCPサーバーへの接続設定(Claude Codeのプロジェクト設定)を生成する
-# 接続先の組織ID/ワークスペースIDは${REPO_ROOT_DIR}/docker-compose/.envのITA_MCP_ORG/ITA_MCP_WSで指定する(既定はorg1/ws1)
-# 各コンテナの/workspace/.mcp.jsonにマウントされる。認証はclaude/ita-mcp-headers.shが行う(認証情報ITA_MCP_USER/ITA_MCP_PASSも同じ.envに記入する)
-ITA_MCP_ORG=$(grep -E '^ITA_MCP_ORG=' "$ENV_FILE" 2>/dev/null | tail -n1 | cut -d= -f2- | tr -d '"'"'"'\r ')
-ITA_MCP_WS=$(grep -E '^ITA_MCP_WS=' "$ENV_FILE" 2>/dev/null | tail -n1 | cut -d= -f2- | tr -d '"'"'"'\r ')
-cat << __EOF__ > "${REPO_ROOT_DIR}/claude/mcp.json"
-{
-  "mcpServers": {
-    "ita-mcp": {
-      "type": "http",
-      "url": "http://platform-auth:8000/api/${ITA_MCP_ORG:-org1}/workspaces/${ITA_MCP_WS:-ws1}/mcp",
-      "headersHelper": "bash /workspace/.claude/ita-mcp-headers.sh"
-    }
-  }
-}
-__EOF__
+# mcp.jsonは任意設定に変更(mcp.json.sample) bindするのでファイルだけ用意する
+# sourceが無いままbindするとdockerが空ディレクトリを作ってしまうため、
+# 誤って作られた空ディレクトリは削除してからファイルをtouchする
+if [ -d "${REPO_ROOT_DIR}/claude/mcp.json" ]; then
+    sudo rmdir "${REPO_ROOT_DIR}/claude/mcp.json" 2>/dev/null
+fi
+touch "${REPO_ROOT_DIR}/claude/mcp.json"
 
 which aws && {
     echo "** Check AWS session **"
@@ -100,5 +91,19 @@ which aws && {
 }
 
 "${REPO_ROOT_DIR}/vscode/build.sh"
+
+# Volume Checking
+echo "** Volume Checking"
+DOCKER_VOLUME_PATH=$(docker volume inspect $(docker volume ls -f name=vol-ita-storage -q) | jq -r '.[0].Options.device' | sed 's|/$||')
+HOST_STORAGEPATH=$(grep -E '^HOST_STORAGEPATH=' "$ENV_FILE" 2>/dev/null | sed -e 's|^HOST_STORAGEPATH=||' -e 's|/$||' )
+
+echo "DOCKER_VOLUME_PATH: ${DOCKER_VOLUME_PATH}"
+echo "HOST_STORAGEPATH  : ${HOST_STORAGEPATH}"
+if [ -n "${DOCKER_VOLUME_PATH}" -a -n "${HOST_STORAGEPATH}" -a "${DOCKER_VOLUME_PATH}" != "${HOST_STORAGEPATH}" ]; then
+    echo
+    echo '** WARNING **: The `docker volume path` and `HOST_STORAGEPATH` settings differ. This may cause issues during Ansible execution.'
+fi
+
+echo
 
 echo "FINISH $(basename "$0")"

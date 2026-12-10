@@ -30,6 +30,7 @@
 	"mounts": [
 		"source=${localWorkspaceFolder}/claude,target=/workspace/.claude,type=bind",
 		"source=${localWorkspaceFolder}/claude/mcp.json,target=/workspace/.mcp.json,type=bind,readonly",
+		"source=${localWorkspaceFolder}/claude/CLAUDE.md,target=/workspace/CLAUDE.md,type=bind",
 		"source=${localEnv:HOME}/.claude,target=/home/app_user/.claude,type=bind"
 	],
 	// Set *default* container specific settings.json values on container create.

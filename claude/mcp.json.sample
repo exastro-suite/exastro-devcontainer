@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "ita-mcp": {
+      "type": "http",
+      "url": "http://platform-auth:8000/api/org1/workspaces/ws1/mcp",
+      "headersHelper": "bash /workspace/.claude/ita-mcp-headers.sh"
+    }
+  }
+}
