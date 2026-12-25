@@ -170,6 +170,10 @@ services:
       - NODE_EXTRA_CA_CERTS=/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem
       - AWS_CA_BUNDLE=/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem
       - NODE_TLS_REJECT_UNAUTHORIZED=${NODE_TLS_REJECT_UNAUTHORIZED:-1}
+    # DooD: ホストのdockerソケットを使えるようにする（GIDはinitializeCommand.shが.envに設定）
+    # Ansible実行(controll_ansible_agent.pyのdocker-compose)がdockerソケットを使うために必要
+    group_add:
+      - ${DEVCONTAINER_RUNTIME_GID}
 
   ita-by-ansible-legacy-role-vars-listup:
     build:
